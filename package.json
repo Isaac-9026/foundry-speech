@@ -1,0 +1,19 @@
+{
+  "name": "foundry-speech",
+  "version": "1.0.0",
+  "description": "Pruebas de síntesis, transcripción y evaluación de pronunciación con Speech SDK",
+  "scripts": {
+    "generar": "node genera-wav.js",
+    "leer": "node leer-wav.js",
+    "detectar": "node deteccion.js",
+    "pronunciacion": "node pronunciacion.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "microsoft-cognitiveservices-speech-sdk": "^1.53.0"
+  }
+}
