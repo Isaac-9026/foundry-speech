@@ -18,11 +18,13 @@ if(!MIC_DEVICE){
 //bandera
 let detenido = false
 
-//Configuración
-const speechConfig = sdk.SpeechConfig.fromEndpoint(
+//Configuración de reconocimiento + traducción
+const translationConfig = sdk.SpeechTranslationConfig.fromEndpoint(
   new URL(SPEECH_ENDPOINT), SPEECH_KEY
 )
-speechConfig.speechRecognitionLanguage = SPEECH_LANGUAGE || SPEECH_LENGUAGE || "es-ES"
+translationConfig.speechRecognitionLanguage = SPEECH_LANGUAGE || SPEECH_LENGUAGE || "es-ES"
+translationConfig.addTargetLanguage("es")
+translationConfig.addTargetLanguage("en")
 
 //Formato requerido por AZURE: WAV PCM 16 Khz, 16 bits, sonido mono
 const pushStream = sdk.AudioInputStream.createPushStream(
@@ -30,7 +32,7 @@ const pushStream = sdk.AudioInputStream.createPushStream(
 )
 
 const audioConfig = sdk.AudioConfig.fromStreamInput(pushStream)
-const recognizer = new sdk.SpeechRecognizer(speechConfig, audioConfig)
+const recognizer = new sdk.TranslationRecognizer(translationConfig, audioConfig)
 
 //Detección de audio...
 const ffmpeg = spawn(
@@ -42,7 +44,7 @@ const ffmpeg = spawn(
       "-ar", "16000",
       "-ac", "1",
       "-f", "s16le",
-      "pipe:1"   
+      "pipe:1"
    ],
     { stdio: ["ignore", "pipe", "pipe"] }
   )
@@ -97,11 +99,15 @@ recognizer.recognizing = (_sender, e) => {
   process.stdout.write(e.result?.text ?? "")
 }
 
-//Identificado
+//Identificado y traducido
 recognizer.recognized = (_sender, e) => {
-  if (e.reason === sdk.ResultReason.RecognizedSpeech){
+  if (e.result.reason === sdk.ResultReason.TranslatedSpeech){
+    const textoEs = e.result.translations.get("es") || e.result.text
+    const textoEn = e.result.translations.get("en") || e.result.text
+
     limpiarLinea()
-    console.log(e.result.text)
+    console.log(`ES: ${textoEs}`)
+    console.log(`EN: ${textoEn}\n`)
   }
 }
 
@@ -113,9 +119,9 @@ recognizer.canceled = (_sender, e) => {
   detener()
 }
 
-//Streamig
+//Streaming
 recognizer.startContinuousRecognitionAsync(() => {
-  console.log(`Escuchando (Idioma: ${speechConfig.speechRecognitionLanguage} ... habla ahora. Pulsa CTRL + C para detener)\n`)
+  console.log(`Escuchando (Idioma: ${translationConfig.speechRecognitionLanguage} -> ES / EN ... habla ahora. Pulsa CTRL + C para detener)\n`)
 }, (error) => {
   console.error(`Error al iniciar reconocimiento: ${error}`)
   ffmpeg.kill()
