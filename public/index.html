@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foundry Speech — TTS y STT</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Foundry Speech</h1>
+      <p>Síntesis de voz (Texto a WAV) y transcripción de audio (WAV a Texto)</p>
+    </header>
+
+    <div class="grid">
+      <!-- Módulo 1: Texto -> WAV -->
+      <section class="card">
+        <h2>1. Texto a Audio (WAV)</h2>
+
+        <label for="tts-texto">Texto</label>
+        <textarea
+          id="tts-texto"
+          rows="5"
+          placeholder="Escribe el texto que deseas convertir a voz..."
+        ></textarea>
+
+        <label for="tts-voz">Voz</label>
+        <select id="tts-voz">
+          <option value="es-PE-CamilaNeural">Español (Perú) - Camila</option>
+          <option value="es-PE-AlexNeural">Español (Perú) - Alex</option>
+          <option value="es-ES-ElviraNeural">Español (España) - Elvira</option>
+          <option value="en-US-JennyNeural">Inglés (EE. UU.) - Jenny</option>
+          <option value="en-US-GuyNeural">Inglés (EE. UU.) - Guy</option>
+        </select>
+
+        <button id="btn-generar" type="button">Generar WAV</button>
+        <p id="tts-estado" class="estado"></p>
+
+        <div id="tts-resultado" class="resultado oculto">
+          <audio id="tts-audio" controls></audio>
+          <div class="acciones">
+            <a id="btn-descargar" class="btn-secundario" download="voz.wav">Descargar WAV</a>
+            <button id="btn-enviar-stt" class="btn-secundario" type="button">
+              Probar en Transcripción
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Módulo 2: WAV -> Texto -->
+      <section class="card">
+        <h2>2. Audio (WAV) a Texto</h2>
+
+        <label for="stt-archivo">Archivo WAV</label>
+        <input id="stt-archivo" type="file" accept=".wav,audio/wav" />
+
+        <audio id="stt-preview" class="oculto" controls></audio>
+
+        <label for="stt-idioma">Idioma del audio</label>
+        <select id="stt-idioma">
+          <option value="es-PE">Español (Perú)</option>
+          <option value="es-ES">Español (España)</option>
+          <option value="en-US">Inglés (EE. UU.)</option>
+        </select>
+
+        <button id="btn-transcribir" type="button">Transcribir WAV</button>
+        <p id="stt-estado" class="estado"></p>
+
+        <label for="stt-resultado">Texto transcrito</label>
+        <textarea
+          id="stt-resultado"
+          rows="5"
+          readonly
+          placeholder="Aquí aparecerá la transcripción..."
+        ></textarea>
+
+        <div class="acciones">
+          <button id="btn-copiar" class="btn-secundario" type="button">Copiar texto</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
